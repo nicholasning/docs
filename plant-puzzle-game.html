@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Puzzle Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .game-board {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .puzzle-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 2px;
+            background: #cbd5e0;
+            border: 3px solid #4a5568;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .puzzle-tile {
+            background-size: 300% 300%;
+            background-repeat: no-repeat;
+            position: relative;
+            cursor: move;
+            transition: transform 0.3s ease;
+        }
+
+        .puzzle-tile:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .tile-number {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .controls-container {
+            flex: 1;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .tile-control {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .tile-control h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .slider-group {
+            margin-bottom: 10px;
+        }
+
+        .slider-label {
+            display: block;
+            color: #4a5568;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #cbd5e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            background: #764ba2;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s;
+        }
+
+        .slider::-moz-range-thumb:hover {
+            background: #764ba2;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-check {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-check:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-shuffle {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-shuffle:hover {
+            background: #dd6b20;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(237, 137, 54, 0.4);
+        }
+
+        .btn-new {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-new:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            display: block;
+        }
+
+        .message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            display: block;
+        }
+
+        .trivia-card {
+            display: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.5s ease;
+        }
+
+        .trivia-card.show {
+            display: block;
+        }
+
+        .trivia-card h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .trivia-card .scientific-name {
+            font-style: italic;
+            text-align: center;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .trivia-card .facts {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.8;
+        }
+
+        .trivia-card .fact-item {
+            margin-bottom: 15px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .trivia-card .fact-item:before {
+            content: "🌿";
+            position: absolute;
+            left: 0;
+        }
+
+        .trivia-card .fact-item:last-child {
+            margin-bottom: 0;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .difficulty-info {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .game-board {
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .controls-container {
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🌱 Plant Puzzle Game</h1>
+        <p class="subtitle">Use the sliders to arrange the tiles and complete the plant picture!</p>
+
+        <div class="game-board">
+            <div class="puzzle-container">
+                <div class="puzzle-grid" id="puzzleGrid"></div>
+            </div>
+
+            <div class="controls-container" id="controlsContainer"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-check" onclick="checkSolution()">Check Solution</button>
+            <button class="btn-shuffle" onclick="shufflePuzzle()">Shuffle</button>
+            <button class="btn-new" onclick="newPuzzle()">New Plant</button>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <div class="trivia-card" id="triviaCard">
+            <h2 id="plantName"></h2>
+            <p class="scientific-name" id="scientificName"></p>
+            <div class="facts" id="plantFacts"></div>
+        </div>
+    </div>
+
+    <script>
+        const plants = [
+            {
+                name: "Monstera Deliciosa",
+                scientificName: "Monstera deliciosa",
+                image: "https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=600&h=600&fit=crop",
+                facts: [
+                    "Also known as the Swiss Cheese Plant due to its distinctive holes in the leaves",
+                    "Native to the tropical forests of southern Mexico and Central America",
+                    "The fruit is edible when fully ripe and tastes like a combination of pineapple and banana",
+                    "Can grow up to 70 feet tall in its natural habitat",
+                    "The holes in its leaves, called fenestrations, help it withstand strong winds"
+                ]
+            },
+            {
+                name: "Fiddle Leaf Fig",
+                scientificName: "Ficus lyrata",
+                image: "https://images.unsplash.com/photo-1593482892290-f54927ae1bb8?w=600&h=600&fit=crop",
+                facts: [
+                    "Native to the tropical rainforests of West Africa",
+                    "Gets its name from its large, violin-shaped leaves",
+                    "Can grow up to 50 feet tall in the wild, but typically reaches 6-10 feet indoors",
+                    "Prefers bright, indirect light and consistent watering",
+                    "Has become one of the most popular indoor plants in modern interior design"
+                ]
+            },
+            {
+                name: "Snake Plant",
+                scientificName: "Sansevieria trifasciata",
+                image: "https://images.unsplash.com/photo-1593482892290-f54927ae1bb8?w=600&h=600&fit=crop",
+                facts: [
+                    "Also called Mother-in-Law's Tongue",
+                    "One of the best air-purifying plants according to NASA's Clean Air Study",
+                    "Can survive in low light and with minimal water",
+                    "Releases oxygen at night, making it perfect for bedrooms",
+                    "Native to West Africa and can tolerate drought conditions"
+                ]
+            },
+            {
+                name: "Pothos",
+                scientificName: "Epipremnum aureum",
+                image: "https://images.unsplash.com/photo-1572688484438-313a6e50c333?w=600&h=600&fit=crop",
+                facts: [
+                    "Also known as Devil's Ivy because it's nearly impossible to kill",
+                    "Can grow in water or soil and tolerates low light conditions",
+                    "Native to the Solomon Islands in the South Pacific",
+                    "Excellent at removing indoor air pollutants like formaldehyde",
+                    "Can grow over 40 feet long in ideal conditions"
+                ]
+            },
+            {
+                name: "Peace Lily",
+                scientificName: "Spathiphyllum",
+                image: "https://images.unsplash.com/photo-1593482892290-f54927ae1bb8?w=600&h=600&fit=crop",
+                facts: [
+                    "Native to tropical regions of the Americas and southeastern Asia",
+                    "Not actually a lily, but a member of the Araceae family",
+                    "Can filter harmful toxins from the air including benzene and formaldehyde",
+                    "The white 'flowers' are actually specialized leaves called spathes",
+                    "Can bloom multiple times per year with proper care"
+                ]
+            }
+        ];
+
+        let currentPlant = null;
+        let tilePositions = [];
+        let correctPositions = [];
+
+        function initGame() {
+            currentPlant = plants[Math.floor(Math.random() * plants.length)];
+            correctPositions = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            tilePositions = [...correctPositions];
+            shufflePuzzle();
+            renderPuzzle();
+            renderControls();
+            hideMessage();
+            hideTriviaCard();
+        }
+
+        function shufflePuzzle() {
+            // Fisher-Yates shuffle
+            for (let i = tilePositions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [tilePositions[i], tilePositions[j]] = [tilePositions[j], tilePositions[i]];
+            }
+            // Make sure it's not already solved
+            if (JSON.stringify(tilePositions) === JSON.stringify(correctPositions)) {
+                shufflePuzzle();
+            }
+            renderPuzzle();
+            renderControls();
+            hideMessage();
+            hideTriviaCard();
+        }
+
+        function renderPuzzle() {
+            const grid = document.getElementById('puzzleGrid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 9; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'puzzle-tile';
+                tile.id = `tile-${i}`;
+
+                const tilePos = tilePositions[i];
+                const row = Math.floor(tilePos / 3);
+                const col = tilePos % 3;
+
+                tile.style.backgroundImage = `url(${currentPlant.image})`;
+                tile.style.backgroundPosition = `${col * -100}% ${row * -100}%`;
+
+                const tileNumber = document.createElement('div');
+                tileNumber.className = 'tile-number';
+                tileNumber.textContent = i + 1;
+                tile.appendChild(tileNumber);
+
+                grid.appendChild(tile);
+            }
+        }
+
+        function renderControls() {
+            const container = document.getElementById('controlsContainer');
+            container.innerHTML = '';
+
+            for (let i = 0; i < 9; i++) {
+                const control = document.createElement('div');
+                control.className = 'tile-control';
+
+                control.innerHTML = `
+                    <h3>Tile ${i + 1}</h3>
+                    <div class="slider-group">
+                        <label class="slider-label">Position: Tile ${tilePositions[i] + 1}</label>
+                        <input type="range" class="slider" min="0" max="8" value="${tilePositions[i]}"
+                               onchange="updateTilePosition(${i}, this.value)">
+                    </div>
+                `;
+
+                container.appendChild(control);
+            }
+        }
+
+        function updateTilePosition(tileIndex, newPosition) {
+            newPosition = parseInt(newPosition);
+
+            // Find if another tile is already at the target position
+            const occupyingTileIndex = tilePositions.indexOf(newPosition);
+
+            if (occupyingTileIndex !== -1 && occupyingTileIndex !== tileIndex) {
+                // Swap positions
+                tilePositions[occupyingTileIndex] = tilePositions[tileIndex];
+            }
+
+            tilePositions[tileIndex] = newPosition;
+
+            renderPuzzle();
+            renderControls();
+            hideMessage();
+            hideTriviaCard();
+        }
+
+        function checkSolution() {
+            const solved = JSON.stringify(tilePositions) === JSON.stringify(correctPositions);
+
+            if (solved) {
+                showMessage('🎉 Congratulations! You solved the puzzle!', 'success');
+                showTriviaCard();
+            } else {
+                showMessage('Not quite right. Keep trying!', 'error');
+                setTimeout(hideMessage, 2000);
+            }
+        }
+
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type}`;
+        }
+
+        function hideMessage() {
+            const message = document.getElementById('message');
+            message.className = 'message';
+        }
+
+        function showTriviaCard() {
+            const card = document.getElementById('triviaCard');
+            const plantName = document.getElementById('plantName');
+            const scientificName = document.getElementById('scientificName');
+            const plantFacts = document.getElementById('plantFacts');
+
+            plantName.textContent = currentPlant.name;
+            scientificName.textContent = currentPlant.scientificName;
+
+            plantFacts.innerHTML = '';
+            currentPlant.facts.forEach(fact => {
+                const factItem = document.createElement('div');
+                factItem.className = 'fact-item';
+                factItem.textContent = fact;
+                plantFacts.appendChild(factItem);
+            });
+
+            card.className = 'trivia-card show';
+        }
+
+        function hideTriviaCard() {
+            const card = document.getElementById('triviaCard');
+            card.className = 'trivia-card';
+        }
+
+        function newPuzzle() {
+            const previousPlant = currentPlant;
+            do {
+                currentPlant = plants[Math.floor(Math.random() * plants.length)];
+            } while (currentPlant === previousPlant && plants.length > 1);
+
+            tilePositions = [...correctPositions];
+            shufflePuzzle();
+        }
+
+        // Initialize the game when the page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
